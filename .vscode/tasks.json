@@ -1,24 +1,34 @@
 {
-  "version": "2.0.0",
-  "tasks": [
-    {
-      "label": "build SFML",
-      "type": "shell",
-      "command": "g++",
-      "args": [
-        "main.cpp",
-        "-o",
-        "main.exe",
-        "-IC:/SFML/include",
-        "-LC:/SFML/lib",
-        "-lsfml-graphics",
-        "-lsfml-window",
-        "-lsfml-system"
-      ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      }
-    }
-  ]
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "C/C++: g++.exe build active file",
+            "command": "g++",
+            "args": [
+                "-fdiagnostics-color=always",
+                "-g",
+                "${file}",
+                "-o",
+                "${fileDirname}/output/main.exe",
+                "-I", "C:\Users\hp\Downloads\SFML-3.0.0-windows-gcc-14.2.0-mingw-64-bit\SFML-3.0.0\include",
+                "-L", "C:\Users\hp\Downloads\SFML-3.0.0-windows-gcc-14.2.0-mingw-64-bit\SFML-3.0.0\lib",
+
+                "-lsfml-graphics",
+                "-lsfml-window",
+                "-lsfml-system"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Configuration pour SFML 3.0"
+        }
+    ]
 }
