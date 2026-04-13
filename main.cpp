@@ -3,7 +3,6 @@
 #include <vector>  // Permet de stocker plusieurs obstacles
 #include <cstdlib> // Pour les nombres aléatoires
 #include <ctime>   // Pour initialiser la graine aléatoire
-
 #include "Constants.hpp" // Nos constantes (taille fenête, vitesse, etc.)
 #include "Menu.hpp"      // Le menu principal (Jouer, À propos, Quitter)
 #include "Game.hpp"      // La logique du jeu

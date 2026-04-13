@@ -68,11 +68,11 @@ AirObstacle::AirObstacle(float x)
                OBS_AIR_Y,               // Hauteur en l'air (400 pixels)
                OBS_AIR_WIDTH,           // Largeur
                OBS_AIR_HEIGHT,          // Hauteur
-               sf::Color(130, 0, 200))  // Couleur violet
-    , baseY_(OBS_AIR_Y)                // Position Y de base pour l'oscillation
-    , amplitude_(30.f)                 // Amplitude de l'oscillation (30 pixels)
-    , frequency_(2.f)                  // Fréquence de l'oscillation (cycles par seconde)
-    , timeElapsed_(0.f)                // Temps écoulé depuis la création
+               sf::Color(130, 0, 200)),  // Couleur violet
+    baseY_(OBS_AIR_Y),                // Position Y de base pour l'oscillation
+    amplitude_(30.f),                // Amplitude de l'oscillation (30 pixels)
+    frequency_(2.f),                  // Fréquence de l'oscillation (cycles par seconde)
+    timeElapsed_(0.f)                // Temps écoulé depuis la création
 {
 }
 

@@ -38,3 +38,4 @@ bool Platform::isOffScreen() const
 {
     return shape_.getPosition().x < -PLATFORM_WIDTH - 10.f;
 }
+

@@ -7,18 +7,19 @@
 //  Platform.h — Plateformes sur lesquelles le joueur peut sauter
 // ============================================================
 
-class Platform {
+class Platform
+{
 public:
     Platform(float x, float y);
     ~Platform() = default;
 
     void update(float dt);
-    void draw(sf::RenderWindow& window) const;
+    void draw(sf::RenderWindow &window) const;
 
     sf::FloatRect getBounds() const;
     bool isOffScreen() const;
 
 private:
     sf::RectangleShape shape_;
-    float              speedX_;
+    float speedX_;
 };

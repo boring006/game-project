@@ -63,8 +63,7 @@ void Menu::updateSelection()
         }
         // Recentre après changement de taille
         sf::FloatRect b = menuItems_[i].getLocalBounds();
-        menuItems_[i].setPosition(WINDOW_WIDTH / 2.f - b.width / 2.f,
-                                  320.f + i * 90.f);
+        menuItems_[i].setPosition(WINDOW_WIDTH / 2.f - b.width / 2.f , 320.f + i * 90.f);
     }
 }
 
@@ -81,8 +80,6 @@ MenuChoice Menu::show()
     }
 
     // Mapping index → choix
-    // si la fenetre est encore ouverte → l'utilisateur a appuye sur ENTREE, on lit selectedIndex_
-    // si la fenetre a ete fermee → on quitte
     if (window_.isOpen()) {
         switch (selectedIndex_) {
             case 0: choice = MenuChoice::PLAY;  break;
@@ -131,6 +128,26 @@ void Menu::handleEvents(bool& quit)
                 default: break;
             }
         }
+
+        // Mouse click handling
+        if (event.type == sf::Event::MouseButtonPressed) {
+            if (event.mouseButton.button == sf::Mouse::Left) {
+                handleMouseClick(sf::Vector2f(event.mouseButton.x, event.mouseButton.y), quit);
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------
+void Menu::handleMouseClick(const sf::Vector2f &mousePos, bool &quit)
+{
+    for (int i = 0; i < static_cast<int>(menuItems_.size()); i++) {
+        if (menuItems_[i].getGlobalBounds().contains(mousePos)) {
+            selectedIndex_ = i;
+            updateSelection();
+            quit = true;
+            break;
+        }
     }
 }
 
@@ -151,7 +168,7 @@ void Menu::render()
     // Indication navigation
     sf::Text nav;
     nav.setFont(font_);
-    nav.setString("Haut / Bas pour naviguer   ENTREE pour selectionner");
+    nav.setString("Haut / Bas / Souris pour naviguer   ENTREE pour selectionner");
     nav.setCharacterSize(18);
     nav.setFillColor(sf::Color(100, 100, 100));
     sf::FloatRect nb = nav.getLocalBounds();

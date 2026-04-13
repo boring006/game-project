@@ -1,4 +1,5 @@
-#include "Player.hpp"
+#include "header/player.hpp"
+
 
 // ============================================================
 //  Player.cpp — Implémentation de la classe du joueur
@@ -9,18 +10,17 @@
 // Constructeur du joueur
 // Initialise tous les paramètres et place le joueur au point de départ
 Player::Player()
-    : velocityY_(0.f)       // Vitesse verticale initiale (0 = pas en l'air)
-    , jumping_(false)       // Le joueur n'est pas en train de sauter
-    , crouching_(false)     // Le joueur n'est pas accroupi
-    , onPlatform_(false)    // Le joueur n'est pas sur une plateforme
-    , doubleJumpAvailable_(true)  // Double saut disponible au start
-    , state_(PlayerState::ALIVE)  // État initial : vivant
-    , lives_(MAX_LIVES)     // Nombre de vies au départ (3)
+    : velocityY_(0.f)
+    , jumping_(false)
+    , crouching_(false)
+    , onPlatform_(false)
+    , doubleJumpAvailable_(true)
+    , state_(PlayerState::ALIVE)
+    , lives_(MAX_LIVES)
 {
-    // Créer la forme rectangulaire du joueur (60x100)
     shape_.setSize(sf::Vector2f(PLAYER_WIDTH, PLAYER_HEIGHT));
     shape_.setPosition(PLAYER_START_X, GROUND_Y);
-    updateColor();  // Applique la couleur selon l'état
+    updateColor();
 }
 
 // ----------------------------------------------------------------
@@ -44,7 +44,7 @@ void Player::update(float dt)
             pos.x -= PLAYER_SPEED * dt;
 
     shape_.setPosition(pos);
-    
+
     // Vérifier si le joueur a atteint le sol
     checkGround();
 }
@@ -53,14 +53,16 @@ void Player::update(float dt)
 // Faire sauter le joueur (saut possible seulement au sol ou sur plateforme)
 void Player::jump()
 {
-    if (doubleJumpAvailable_) {
-        velocityY_ = JUMP_FORCE * 0.9f;  // Même force, légèrement moins pour double
+    if (doubleJumpAvailable_)
+    {
+        velocityY_ = JUMP_FORCE * 0.9f; // Même force, légèrement moins pour double
         jumping_ = true;
         doubleJumpAvailable_ = false;
         onPlatform_ = false;
 
         // Se lever si accroupi
-        if (crouching_) standUp();
+        if (crouching_)
+            standUp();
     }
 }
 
@@ -69,12 +71,13 @@ void Player::jump()
 void Player::crouch()
 {
     // Ne peut se crouch que si on est au sol et pas en saut
-    if (!jumping_ && !crouching_) {
+    if (!jumping_ && !crouching_)
+    {
         crouching_ = true;
-        
+
         // Réduire la hauteur du joueur
         shape_.setSize(sf::Vector2f(PLAYER_WIDTH, CROUCH_HEIGHT));
-        
+
         // Repositionner pour que le bas reste au sol
         sf::Vector2f pos = shape_.getPosition();
         pos.y = GROUND_Y + (PLAYER_HEIGHT - CROUCH_HEIGHT);
@@ -86,12 +89,13 @@ void Player::crouch()
 // Se lever (revenir à la hauteur normale)
 void Player::standUp()
 {
-    if (crouching_) {
+    if (crouching_)
+    {
         crouching_ = false;
-        
+
         // Restaurer la hauteur normale du joueur
         shape_.setSize(sf::Vector2f(PLAYER_WIDTH, PLAYER_HEIGHT));
-        
+
         // Repositionner au sol
         sf::Vector2f pos = shape_.getPosition();
         pos.y = GROUND_Y;
@@ -117,17 +121,16 @@ void Player::applyGravity(float dt)
 void Player::checkGround()
 {
     sf::Vector2f pos = shape_.getPosition();
-    
-    float groundY = crouching_ ? 
-        GROUND_Y + (PLAYER_HEIGHT - CROUCH_HEIGHT) : 
-        GROUND_Y;
 
-    if (pos.y >= groundY) {
+    float groundY = crouching_ ? GROUND_Y + (PLAYER_HEIGHT - CROUCH_HEIGHT) : GROUND_Y;
+
+    if (pos.y >= groundY)
+    {
         pos.y = groundY;
         velocityY_ = 0.f;
         jumping_ = false;
         onPlatform_ = false;
-        doubleJumpAvailable_ = true;  // Reset double saut on ground
+        doubleJumpAvailable_ = true;
         shape_.setPosition(pos);
     }
 }
@@ -135,22 +138,25 @@ void Player::checkGround()
 // ----------------------------------------------------------------
 // Vérification de l'atterrissage sur une plateforme
 // Retourne true si le joueur atterrit avec succès sur la plateforme
-bool Player::landOnPlatform(const sf::FloatRect& platformBounds)
+bool Player::landOnPlatform(const sf::FloatRect &platformBounds)
 {
     sf::FloatRect playerBounds = shape_.getGlobalBounds();
 
-    bool wasAbove = (playerBounds.top + playerBounds.height - velocityY_ * 0.016f) <= platformBounds.top;
-    bool intersects = playerBounds.intersects(platformBounds);
-
-    if (intersects && wasAbove && velocityY_ >= 0.f) {
-        sf::Vector2f pos = shape_.getPosition();
-        pos.y = platformBounds.top - playerBounds.height;
-        velocityY_ = 0.f;
-        jumping_ = false;
-        onPlatform_ = true;
-        doubleJumpAvailable_ = true;  // Reset double saut on land
-        shape_.setPosition(pos);
-        return true;
+    // Simple landing check
+    if (playerBounds.intersects(platformBounds) && velocityY_ >= 0.f)
+    {
+        // Landing from above
+        if (playerBounds.top + playerBounds.height <= platformBounds.top + 20.f)
+        {
+            sf::Vector2f pos = shape_.getPosition();
+            pos.y = platformBounds.top - shape_.getSize().y;
+            shape_.setPosition(pos);
+            velocityY_ = 0.f;
+            jumping_ = false;
+            onPlatform_ = true;
+            doubleJumpAvailable_ = true;
+            return true;
+        }
     }
     return false;
 }
@@ -158,7 +164,7 @@ bool Player::landOnPlatform(const sf::FloatRect& platformBounds)
 // ----------------------------------------------------------------
 // Vérification de collision avec un obstacle
 // Retourne true si le joueur touche l'obstacle
-bool Player::checkCollision(const sf::FloatRect& obstacleBounds) const
+bool Player::checkCollision(const sf::FloatRect &obstacleBounds) const
 {
     return shape_.getGlobalBounds().intersects(obstacleBounds);
 }
@@ -167,13 +173,16 @@ bool Player::checkCollision(const sf::FloatRect& obstacleBounds) const
 // Le joueur perd une vie (après collision avec obstacle)
 void Player::loseLife()
 {
-    lives_--;  // Diminuer le nombre de vies
+    lives_--; // Diminuer le nombre de vies
 
     // Mettre à jour l'état selon les vies restantes
-    if (lives_ <= 0) {
-        state_ = PlayerState::DEAD;    // 0 vie = mort
-    } else if (lives_ == MAX_LIVES - 1) {
-        state_ = PlayerState::HURT;    // 1e collision = blessé
+    if (lives_ <= 0)
+    {
+        state_ = PlayerState::DEAD; // 0 vie = mort
+    }
+    else if (lives_ == MAX_LIVES - 1)
+    {
+        state_ = PlayerState::HURT; // 1e collision = blessé
     }
 
     // Mettre à jour la couleur du joueur selon son état
@@ -187,40 +196,43 @@ void Player::reset()
 {
     // Restaurer la taille normale du joueur
     shape_.setSize(sf::Vector2f(PLAYER_WIDTH, PLAYER_HEIGHT));
-    
+
     // Ramener le joueur au point de départ
     shape_.setPosition(PLAYER_START_X, GROUND_Y);
-    
+
     // Réinitialiser tous les états de mouvement
-    velocityY_  = 0.f;
-    jumping_    = false;
-    crouching_  = false;
+    velocityY_ = 0.f;
+    jumping_ = false;
+    crouching_ = false;
     onPlatform_ = false;
+    state_ = PlayerState::ALIVE;
+    updateColor();
 }
 
 // ----------------------------------------------------------------
 // Mise à jour de la couleur du joueur selon son état
 void Player::updateColor()
 {
-    switch (state_) {
-        case PlayerState::ALIVE:  
-            shape_.setFillColor(sf::Color::Green);                       // Vert = en bonne santé
-            break;
-        case PlayerState::HURT:   
-            shape_.setFillColor(sf::Color(255, 165, 0));               // Orange = blessé
-            break;
-        case PlayerState::DEAD:   
-            shape_.setFillColor(sf::Color::Red);                       // Rouge = mort
-            break;
+    switch (state_)
+    {
+    case PlayerState::ALIVE:
+        shape_.setFillColor(sf::Color::Green); // Vert = en bonne santé
+        break;
+    case PlayerState::HURT:
+        shape_.setFillColor(sf::Color(255, 165, 0)); // Orange = blessé
+        break;
+    case PlayerState::DEAD:
+        shape_.setFillColor(sf::Color::Red); // Rouge = mort
+        break;
     }
 }
 
 // ----------------------------------------------------------------
 // Getters
-sf::FloatRect           Player::getBounds()     const { return shape_.getGlobalBounds(); }
-PlayerState             Player::getState()      const { return state_; }
-int                     Player::getLives()      const { return lives_; }
-bool Player::isOnGround()    const { return !jumping_; }
-bool Player::isCrouching()   const { return crouching_; }
+sf::FloatRect Player::getBounds() const { return shape_.getGlobalBounds(); }
+PlayerState Player::getState() const { return state_; }
+int Player::getLives() const { return lives_; }
+bool Player::isOnGround() const { return !jumping_; }
+bool Player::isCrouching() const { return crouching_; }
 bool Player::hasDoubleJump() const { return doubleJumpAvailable_; }
-const sf::RectangleShape& Player::getShape()    const { return shape_; }
+const sf::RectangleShape &Player::getShape() const { return shape_; }
