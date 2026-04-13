@@ -222,7 +222,7 @@ void Game::spawnPlatforms()
         platformClock_.restart();
 
         // Hauteur aléatoire entre 350 et 500 pixels (au-dessus du sol)
-        float platformY = 350.f + static_cast<float>(rand() % 151);
+        float platformY = 450.f + static_cast<float>(rand() % 101);  // 450-550px, plus basses pour saut facile
         platforms_.emplace_back(static_cast<float>(WINDOW_WIDTH + 50), platformY);
     }
 }
