@@ -13,6 +13,7 @@ Player::Player()
     , jumping_(false)       // Le joueur n'est pas en train de sauter
     , crouching_(false)     // Le joueur n'est pas accroupi
     , onPlatform_(false)    // Le joueur n'est pas sur une plateforme
+    , doubleJumpAvailable_(true)  // Double saut disponible au start
     , state_(PlayerState::ALIVE)  // État initial : vivant
     , lives_(MAX_LIVES)     // Nombre de vies au départ (3)
 {
@@ -52,15 +53,14 @@ void Player::update(float dt)
 // Faire sauter le joueur (saut possible seulement au sol ou sur plateforme)
 void Player::jump()
 {
-    // On peut sauter uniquement si on n'est pas déjà en l'air
-    if (!jumping_) {
-        velocityY_ = JUMP_FORCE;  // Appliquer une force vers le haut (négatif)
-        jumping_   = true;         // Marquer que le joueur est en l'air
-        onPlatform_ = false;       // Quitter la plateforme s'il y en avait une
+    if (doubleJumpAvailable_) {
+        velocityY_ = JUMP_FORCE * 0.9f;  // Même force, légèrement moins pour double
+        jumping_ = true;
+        doubleJumpAvailable_ = false;
+        onPlatform_ = false;
 
-        // Se lever automatiquement si accroupi avant de sauter
-        if (crouching_) 
-            standUp();
+        // Se lever si accroupi
+        if (crouching_) standUp();
     }
 }
 
@@ -118,17 +118,16 @@ void Player::checkGround()
 {
     sf::Vector2f pos = shape_.getPosition();
     
-    // Déterminer la position du sol selon l'état (accroupi ou debout)
     float groundY = crouching_ ? 
         GROUND_Y + (PLAYER_HEIGHT - CROUCH_HEIGHT) : 
         GROUND_Y;
 
-    // Si le joueur est descendu jusqu'au sol
     if (pos.y >= groundY) {
-        pos.y      = groundY;       // Fixer à la hauteur du sol
-        velocityY_ = 0.f;           // Arrêter la chute
-        jumping_   = false;         // Le joueur n'est plus en l'air
-        onPlatform_ = false;        // Pas sur une plateforme
+        pos.y = groundY;
+        velocityY_ = 0.f;
+        jumping_ = false;
+        onPlatform_ = false;
+        doubleJumpAvailable_ = true;  // Reset double saut on ground
         shape_.setPosition(pos);
     }
 }
@@ -140,20 +139,16 @@ bool Player::landOnPlatform(const sf::FloatRect& platformBounds)
 {
     sf::FloatRect playerBounds = shape_.getGlobalBounds();
 
-    // Vérifier si le joueur atterrit par le dessus :
-    // - Le joueur était au-dessus avant ce frame
-    // - Il intersecte maintenant la plateforme
-    // - Il se déplace vers le bas
     bool wasAbove = (playerBounds.top + playerBounds.height - velocityY_ * 0.016f) <= platformBounds.top;
     bool intersects = playerBounds.intersects(platformBounds);
 
     if (intersects && wasAbove && velocityY_ >= 0.f) {
-        // L'atterrissage est valide
         sf::Vector2f pos = shape_.getPosition();
-        pos.y = platformBounds.top - playerBounds.height;  // Placer sur la plateforme
-        velocityY_ = 0.f;                                   // Arrêter la chute
-        jumping_   = false;                                 // Plus en l'air
-        onPlatform_ = true;                                 // Marquer sur plateforme
+        pos.y = platformBounds.top - playerBounds.height;
+        velocityY_ = 0.f;
+        jumping_ = false;
+        onPlatform_ = true;
+        doubleJumpAvailable_ = true;  // Reset double saut on land
         shape_.setPosition(pos);
         return true;
     }
@@ -225,6 +220,7 @@ void Player::updateColor()
 sf::FloatRect           Player::getBounds()     const { return shape_.getGlobalBounds(); }
 PlayerState             Player::getState()      const { return state_; }
 int                     Player::getLives()      const { return lives_; }
-bool                    Player::isOnGround()    const { return !jumping_; }
-bool                    Player::isCrouching()   const { return crouching_; }
+bool Player::isOnGround()    const { return !jumping_; }
+bool Player::isCrouching()   const { return crouching_; }
+bool Player::hasDoubleJump() const { return doubleJumpAvailable_; }
 const sf::RectangleShape& Player::getShape()    const { return shape_; }

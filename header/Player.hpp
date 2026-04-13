@@ -52,6 +52,7 @@ public:
     int             getLives()      const;
     bool            isOnGround()    const;
     bool            isCrouching()   const;
+    bool            hasDoubleJump() const;
     const sf::RectangleShape& getShape() const;
 
 private:
@@ -60,6 +61,7 @@ private:
     bool                jumping_;       // est en l'air ?
     bool                crouching_;     // est accroupi ?
     bool                onPlatform_;    // est sur une plateforme ?
+    bool                doubleJumpAvailable_;  // peut faire double saut ?
     PlayerState         state_;         // état courant
     int                 lives_;         // nombre de vies restantes
 
